@@ -17,12 +17,12 @@
     }
 
     #{h.$field-error} {
-      color: var(--sn-color-danger);
+      color: var(--sn-color-danger-text);
       font-size: var(--sn-font-size-small);
     }
 
     #{h.$text-field-invalid} {
-      border-color: var(--sn-color-danger);
+      border-color: var(--sn-color-danger-text);
     }
 
     #{h.$separator} {

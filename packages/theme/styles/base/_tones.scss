@@ -38,6 +38,7 @@
   #{h.$alert-destructive},
   #{h.$alert}.sn-tone-danger {
     --sn-alert-tone: var(--sn-color-danger);
+    --sn-alert-icon: var(--sn-color-danger-text); // the fill red is too dark for an icon in dark mode
   }
   #{h.$alert}.sn-tone-success {
     --sn-alert-tone: var(--sn-color-success);

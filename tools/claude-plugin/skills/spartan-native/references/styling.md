@@ -35,7 +35,7 @@ The skins in `@spartan-native/theme` decide how everything looks on each OS. App
 | Control or row height | `var(--sn-control-height)`, `var(--sn-row-height)` |
 | Dialog padding | `var(--sn-dialog-padding)` |
 
-Colors: `--sn-color-` + `bg`, `fg`, `fg-muted`, `surface`, `surface-solid`, `primary`, `primary-fg`, `accent`, `accent-text`, `border`, `stroke`, `hover`, `muted`, `ring`, `sidebar`, `danger`/`-fg`, `warning`/`-fg`, `success`/`-fg`. Tailwind's spartan names (`bg-background`, `text-muted-foreground`) map onto the same tokens.
+Colors: `--sn-color-` + `bg`, `fg`, `fg-muted`, `surface`, `surface-solid`, `primary`, `primary-fg`, `accent`, `accent-text`, `border`, `stroke`, `hover`, `muted`, `ring`, `sidebar`, `danger`/`-fg` (fills), `danger-text` (error text), `warning`/`-fg`, `success`/`-fg`. Tailwind's spartan names (`bg-background`, `text-muted-foreground`) map onto the same tokens.
 
 For surfaces, prefer the material classes over tokens: `sn-window`, `sn-sidebar`, `sn-content`, `sn-chrome` (dims when the window loses focus), `sn-glass`, `sn-list-item`.
 

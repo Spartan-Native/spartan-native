@@ -7,11 +7,24 @@
  *    colors until they reach WCAG contrast.
  * 3. Apply the skin's adjustments (KDE, Windows 10, classic macOS), reduced transparency,
  *    and on ChromeOS replace most colors with a Material 3 tonal palette.
+ * 4. Check muted, accent and error text again, on every surface of the finished palette.
  *
  * The same algorithm, written out as formulas, is in the repository's docs/03-theme-tokens.md.
  */
 import type { ColorScheme, Skin } from '../contract/native-host';
-import { adjustLightness, ensureContrast, fromHsl, mix, normalizeHex, readableOn, rgba, toHsl } from './color';
+import {
+  adjustLightness,
+  contrastRatio,
+  ensureContrast,
+  ensureContrastOnAll,
+  fromHsl,
+  mix,
+  mostReadableOn,
+  normalizeHex,
+  readableOn,
+  rgba,
+  toHsl,
+} from './color';
 
 /**
  * Every color token. Each key becomes a CSS variable `--sn-color-<kebab-key>` (see
@@ -31,7 +44,7 @@ export interface Palette {
   // --- Text ---------------------------------------------------------------------------------
   /** Body text. */
   fg: string;
-  /** Secondary text, ≥ 4.5:1 on `bg`. */
+  /** Secondary text, ≥ 4.5:1 on `bg`, `surfaceSolid`, `sidebar` and `muted`. */
   fgMuted: string;
 
   // --- Accent -------------------------------------------------------------------------------
@@ -47,7 +60,7 @@ export interface Palette {
   secondary: string;
   /** Text on `secondary`, ≥ 4.5:1. */
   secondaryFg: string;
-  /** The accent as text, ≥ 4.5:1 on `bg`. */
+  /** The accent as text, ≥ 4.5:1 on `bg`, `surfaceSolid`, `sidebar` and `muted`. */
   accentText: string;
   /** Background lightly tinted with the accent (muted areas, skeletons). */
   muted: string;
@@ -57,15 +70,17 @@ export interface Palette {
   ring: string;
 
   // --- Status -------------------------------------------------------------------------------
-  /** Errors and destructive actions. */
+  /** Fill for errors and destructive actions. For red text, use `dangerText`. */
   danger: string;
-  /** Text on `danger`. */
+  /** Text on `danger`, ≥ 4.5:1. */
   dangerFg: string;
+  /** Errors as text or an outline, ≥ 4.5:1 on every surface, control and hover fill. */
+  dangerText: string;
   success: string;
-  /** Text on `success`. */
+  /** Text on `success`, ≥ 4.5:1. */
   successFg: string;
   warning: string;
-  /** Text on `warning`. */
+  /** Text on `warning`, ≥ 4.5:1. */
   warningFg: string;
 
   // --- Controls -----------------------------------------------------------------------------
@@ -244,7 +259,11 @@ function primaryFor(neutralSet: NeutralSet, accent: string, dark: boolean): stri
       ? fromHsl(hue, saturation, Math.min(0.8, Math.max(lightness + 0.2, 0.68)))
       : adjustLightness(accent, -0.06);
   }
-  if (neutralSet === 'mac' && dark) return adjustLightness(accent, 0.04);
+  if (neutralSet === 'mac' && dark) {
+    // Lightened only while the text on it stays readable; otherwise the accent as it is
+    const lifted = adjustLightness(accent, 0.04);
+    return contrastRatio(readableOn(lifted), lifted) >= TEXT_CONTRAST ? lifted : accent;
+  }
   return accent;
 }
 
@@ -276,7 +295,8 @@ function basePalette(neutralSet: NeutralSet, accent: string, dark: boolean): Pal
   const primary = primaryFor(neutralSet, accent, dark);
   const accentText = ensureContrast(accent, bg, TEXT_CONTRAST, dark);
   const secondary = mix(surface, accent, dark ? 0.22 : 0.12);
-  const danger = statusColor(accent, HUE.danger, dark);
+  // Always under white text, so dark enough for it
+  const danger = ensureContrast(statusColor(accent, HUE.danger, dark), '#ffffff', TEXT_CONTRAST, false);
   const success = statusColor(accent, HUE.success, dark);
   const warning = statusColor(accent, HUE.warning, dark);
 
@@ -298,11 +318,12 @@ function basePalette(neutralSet: NeutralSet, accent: string, dark: boolean): Pal
     border: mix(mix(bg, fg, dark ? 0.18 : 0.14), accent, 0.12),
     ring: rgba(accent, 0.5),
     danger,
-    dangerFg: readableOn(danger),
+    dangerFg: '#ffffff',
+    dangerText: statusColor(accent, HUE.danger, dark), // finished in readableText()
     success,
-    successFg: readableOn(success),
+    successFg: mostReadableOn(success),
     warning,
-    warningFg: readableOn(warning),
+    warningFg: mostReadableOn(warning),
     stroke: rgba(fg, dark ? 0.08 : 0.07),
     strokeBottom: rgba(fg, dark ? 0.05 : 0.16),
     controlStrong: mix(bg, fg, neutralSet === 'win' ? 0.55 : 0.3),
@@ -479,8 +500,24 @@ function material3(palette: Palette, accent: string, dark: boolean): Palette {
     ring: rgba(m3.primary, 0.5),
     danger: m3.error,
     dangerFg: m3.onError,
+    dangerText: m3.error,
     // Checked again against the Material 3 surface, which replaces the background
     ...categoriesFor('gtk', m3.surface, dark),
+  };
+}
+
+/**
+ * Text colors are used on more than the window background: in sidebars, on cards, tinted areas,
+ * controls and hovered rows. Runs last, when the skin has settled those colors.
+ */
+function readableText(palette: Palette, dark: boolean): Palette {
+  const { bg, surfaceSolid, sidebar, muted, control, hover } = palette;
+  const surfaces = [bg, surfaceSolid, sidebar, muted];
+  return {
+    ...palette,
+    fgMuted: ensureContrastOnAll(palette.fgMuted, surfaces, TEXT_CONTRAST, dark),
+    accentText: ensureContrastOnAll(palette.accentText, surfaces, TEXT_CONTRAST, dark),
+    dangerText: ensureContrastOnAll(palette.dangerText, [...surfaces, control, hover], TEXT_CONTRAST, dark),
   };
 }
 
@@ -495,5 +532,5 @@ export function derivePalette({ skin, accent, scheme, reduceTransparency = false
   if (skin === 'macc') palette = macosClassic(palette, dark);
   if (reduceTransparency) palette = solid(palette);
   if (skin === 'cros') palette = material3(palette, accentHex, dark);
-  return palette;
+  return readableText(palette, dark);
 }

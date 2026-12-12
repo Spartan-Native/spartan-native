@@ -17,7 +17,7 @@
     }
 
     #{h.$alert-icon} {
-      --ng-icon__color: var(--sn-alert-tone, var(--sn-color-primary));
+      --ng-icon__color: var(--sn-alert-icon, var(--sn-alert-tone, var(--sn-color-primary)));
     }
 
     #{h.$alert-title} {

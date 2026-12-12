@@ -21,15 +21,16 @@
     }
 
     #{h.$alert-icon} {
-      --ng-icon__color: var(--sn-alert-tone, var(--sn-color-accent-text));
+      --ng-icon__color: var(--sn-alert-icon, var(--sn-alert-tone, var(--sn-color-accent-text)));
     }
 
     #{h.$alert-title} {
       font-weight: var(--sn-font-weight-strong);
     }
 
+    // Not dimmed: muted text is too weak on a tinted background
     #{h.$alert-description} {
-      color: var(--sn-color-fg-muted);
+      color: var(--sn-color-fg);
       font-size: var(--sn-font-size);
     }
   }

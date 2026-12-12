@@ -60,7 +60,7 @@ $hairline:
 
     // The outline is a shadow here, so the invalid state must be one too
     #{h.$text-field-invalid} {
-      box-shadow: 0 0 0 1px var(--sn-color-danger);
+      box-shadow: 0 0 0 1px var(--sn-color-danger-text);
     }
 
     // --- Checkbox and radio ---------------------------------------------------------

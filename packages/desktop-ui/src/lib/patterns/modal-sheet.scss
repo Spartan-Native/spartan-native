@@ -252,7 +252,7 @@
 
   // …but a destructive action stays red (spartan's destructive variant carries text-destructive)
   .actions ::ng-deep [data-slot='button'].text-destructive {
-    color: var(--sn-color-danger);
+    color: var(--sn-color-danger-text);
   }
 
   .actions {

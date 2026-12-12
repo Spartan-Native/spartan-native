@@ -29,17 +29,18 @@ Every color token is `--sn-color-<name>`, one per key of the `Palette` type (`fg
 | `surf` | `--sn-color-surface` | — | Surface; translucent (60% alpha) on `mac` |
 | `surf-solid` | `--sn-color-surface-solid` | `--card`, `--popover` | Opaque version of surface |
 | `fg` | `--sn-color-fg` | `--foreground` and the other `*-foreground` on neutral surfaces | Body text |
-| `mfg` | `--sn-color-fg-muted` | `--muted-foreground` | Secondary text, ≥ 4.5:1 on bg |
+| `mfg` | `--sn-color-fg-muted` | `--muted-foreground` | Secondary text, ≥ 4.5:1 on bg, surface-solid, sidebar and muted |
 | `primary` / `pfg` | `--sn-color-primary` / `--sn-color-primary-fg` | `--primary` / `--primary-foreground` | Accent fill and the text on it |
 | `primary-b` | `--sn-color-primary-edge` | — | Primary darkened by 12% lightness (Fluent bottom edge) |
 | `secondary` / `sfg` | `--sn-color-secondary` / `--sn-color-secondary-fg` | `--secondary` / `--secondary-foreground` | Accent-tinted surface and its text |
 | — | `--sn-color-accent` | `--ring` | The accent itself |
-| `atext` | `--sn-color-accent-text` | — | Accent used as text, ≥ 4.5:1 on bg |
+| `atext` | `--sn-color-accent-text` | — | Accent used as text, ≥ 4.5:1 on bg, surface-solid, sidebar and muted |
 | muted | `--sn-color-muted` | `--muted` | Accent-tinted bg |
 | `border` | `--sn-color-border` | `--border`, `--input` | Divider and outline |
 | `inp-b` | `--sn-color-input-stroke` | — | Input bottom stroke (Fluent) |
 | `ring` | `--sn-color-ring` | — | Accent at 50% alpha |
-| `dest` / `dfg` | `--sn-color-danger` / `-fg` | `--destructive` | Error |
+| `dest` / `dfg` | `--sn-color-danger` / `-fg` | — | Error fill and the text on it |
+| — | `--sn-color-danger-text` | `--destructive` | Error as text or an outline, ≥ 4.5:1 on every surface, control and hover fill |
 | `ok` / `okfg` | `--sn-color-success` / `-fg` | — | Success |
 | `warn` / `warnfg` | `--sn-color-warning` / `-fg` | — | Warning |
 | `stroke`, `stroke-b` | `--sn-color-stroke`, `--sn-color-stroke-bottom` | — | Hairline control borders |
@@ -88,14 +89,15 @@ fg        = N.fg
 primary   = acc
             win light: adjL(acc, -.06)
             win dark:  hsl(h, s, clamp(l + .2, .68, .8))
-            mac dark:  adjL(acc, +.04)
+            mac dark:  adjL(acc, +.04), if pfg still reaches 4.5:1 on it; else acc
 pfg       = onText(primary)
 atext     = ensure(acc, bg, 4.5)
 secondary = mix(surf, acc, dark ? .22 : .12);   sfg = ensure(atext, secondary, 4.5)
 muted     = mix(bg, acc, dark ? .08 : .06)
 mfg       = ensure(mix(mix(fg, acc, .12), bg, .38), bg, 4.5)
 border    = mix(mix(bg, fg, dark ? .18 : .14), acc, .12)
-dest/ok/warn = sem(acc, 356/145/38, dark);  *fg = onText(*)
+dest/ok/warn = sem(acc, 356/145/38, dark);  dest is darkened until white reaches 4.5:1
+dfg = #fff;  okfg/warnfg = white or #111, whichever has more contrast
 ring      = rgba(acc, .5)
 stroke    = rgba(fg, dark ? .08 : .07);  strokeB = rgba(fg, dark ? .05 : .16)
 strong    = mix(bg, fg, win ? .55 : .30)
@@ -146,7 +148,7 @@ wall  mac: two radial gradients (accent hue +35° at top-left, accent at bottom-
 
 `derive-palette.spec.ts` checks, for every skin × light/dark × the 8 swatches:
 
-- `fg`, `mfg` and `atext` reach ≥ 4.5:1 on `bg`, and `pfg` reaches ≥ 3:1 on `primary`. (`sfg` is contrast-checked by the algorithm but has no test of its own.) On `cros` light, `atext` gets the same contrast check as every other skin; the mockups' algorithm skipped it there (Q12).
+- `fg` reaches ≥ 4.5:1 on `bg`. `mfg` and `atext` reach it on `bg`, `surf-solid`, the sidebar and muted areas, and `danger-text` also on controls and hover fills. `sfg` and the text on danger, success and warning fills reach ≥ 4.5:1, and `pfg` reaches ≥ 3:1 on `primary`. On `cros` light, `atext` gets the same contrast check as every other skin; the mockups' algorithm skipped it there (Q12).
 - An invalid accent falls back to `#0078d4`.
 - The output is deterministic.
 

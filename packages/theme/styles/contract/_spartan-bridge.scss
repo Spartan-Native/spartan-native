@@ -24,7 +24,8 @@
     --muted-foreground: var(--sn-color-fg-muted);
     --accent: var(--sn-color-hover);
     --accent-foreground: var(--sn-color-fg);
-    --destructive: var(--sn-color-danger);
+    // Stock components use it as text, outlines and tints; the skins fill destructive buttons with danger
+    --destructive: var(--sn-color-danger-text);
 
     --border: var(--sn-color-border);
     --input: var(--sn-color-border);

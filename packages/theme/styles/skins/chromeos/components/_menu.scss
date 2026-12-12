@@ -30,7 +30,7 @@
     }
 
     #{h.$menu-item-destructive} {
-      color: var(--sn-color-danger);
+      color: var(--sn-color-danger-text);
     }
 
     :is(#{h.$menu-separator}) {

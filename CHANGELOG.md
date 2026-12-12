@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `@spartan-native/theme`: `--sn-color-danger-text` (`dangerText` in `Palette`), for errors shown as text or an outline. It reaches 4.5:1 on every surface, control and hover fill.
+
+### Changed
+
+- `@spartan-native/theme`: `--destructive` now maps to `--sn-color-danger-text`, because stock components use it as text. `--sn-color-danger` is for fills; in dark mode it can be slightly darker, so white text on it reaches 4.5:1.
+
+### Fixed
+
+- `@spartan-native/theme`: destructive menu items, field errors and the icon of error alerts were hard to read in dark mode on every skin except ChromeOS.
+- `@spartan-native/theme`: alert descriptions on macOS and GNOME use the normal text color. Muted text was too weak on tinted alerts.
+- `@spartan-native/theme`: the macOS dark accent fill is no longer lightened when that makes its text harder to read. White on the default accent goes from 3.84:1 to 4.53:1.
+- `@spartan-native/desktop-ui`: destructive buttons in a ChromeOS `<sn-modal-sheet>` use `--sn-color-danger-text`, like other error text.
+- `@spartan-native/theme`: text on warning fills (badges, toast icons) was white on amber in light mode, at 3.16:1. Success and warning fills now take white or near-black text, whichever has more contrast.
+- `@spartan-native/theme`: muted and accent text reach 4.5:1 in sidebars, on cards and on muted areas too, not only on the window background.
+
 ## [0.2.1] - 2026-11-17
 
 ### Added

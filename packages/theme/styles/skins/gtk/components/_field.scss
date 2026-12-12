@@ -17,14 +17,14 @@
     }
 
     #{h.$field-error} {
-      color: var(--sn-color-danger);
+      color: var(--sn-color-danger-text);
       font-size: var(--sn-font-size-small);
     }
 
     // Adwaita `entry.error`: entries have no border, so ring them and tint the text
     #{h.$text-field-invalid} {
-      box-shadow: inset 0 0 0 1px var(--sn-color-danger);
-      color: var(--sn-color-danger);
+      box-shadow: inset 0 0 0 1px var(--sn-color-danger-text);
+      color: var(--sn-color-danger-text);
     }
 
     #{h.$separator} {

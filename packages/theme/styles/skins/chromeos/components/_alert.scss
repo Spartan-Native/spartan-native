@@ -34,7 +34,7 @@
       color: var(--sn-color-fg);
 
       > ng-icon {
-        --ng-icon__color: var(--sn-alert-tone);
+        --ng-icon__color: var(--sn-alert-icon, var(--sn-alert-tone));
       }
 
       #{h.$alert-description} {

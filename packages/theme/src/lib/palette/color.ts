@@ -115,6 +115,16 @@ export function ensureContrast(fg: string, bg: string, ratio: number, lighten: b
   return color;
 }
 
+/** `ensureContrast()` against several backgrounds: the result reaches `ratio` on each of them. */
+export function ensureContrastOnAll(fg: string, backgrounds: string[], ratio: number, lighten: boolean): string {
+  return backgrounds.reduce((color, bg) => ensureContrast(color, bg, ratio, lighten), fg);
+}
+
+/** White or near-black, whichever has more contrast on `bg`. For small text, such as badges. */
+export function mostReadableOn(bg: string): string {
+  return contrastRatio('#ffffff', bg) >= contrastRatio('#111111', bg) ? '#ffffff' : '#111111';
+}
+
 /** White text when it reaches 3:1 on `bg`, otherwise near-black. */
 export function readableOn(bg: string): string {
   return contrastRatio('#ffffff', bg) >= 3 ? '#ffffff' : '#111111';

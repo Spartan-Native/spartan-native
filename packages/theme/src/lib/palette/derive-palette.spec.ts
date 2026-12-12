@@ -13,8 +13,17 @@ describe('derivePalette', () => {
         for (const accent of ACCENTS) {
           const p = derivePalette({ skin, accent, scheme });
           expect(contrastRatio(p.fg, p.bg)).toBeGreaterThanOrEqual(4.5);
-          expect(contrastRatio(p.fgMuted, p.bg)).toBeGreaterThanOrEqual(4.5);
-          expect(contrastRatio(p.accentText, p.bg)).toBeGreaterThanOrEqual(4.5);
+          for (const ground of [p.bg, p.surfaceSolid, p.sidebar, p.muted]) {
+            expect(contrastRatio(p.fgMuted, ground)).toBeGreaterThanOrEqual(4.5);
+            expect(contrastRatio(p.accentText, ground)).toBeGreaterThanOrEqual(4.5);
+          }
+          for (const ground of [p.bg, p.surfaceSolid, p.sidebar, p.muted, p.control, p.hover]) {
+            expect(contrastRatio(p.dangerText, ground)).toBeGreaterThanOrEqual(4.5);
+          }
+          expect(contrastRatio(p.secondaryFg, p.secondary)).toBeGreaterThanOrEqual(4.5);
+          expect(contrastRatio(p.dangerFg, p.danger)).toBeGreaterThanOrEqual(4.5);
+          expect(contrastRatio(p.successFg, p.success)).toBeGreaterThanOrEqual(4.5);
+          expect(contrastRatio(p.warningFg, p.warning)).toBeGreaterThanOrEqual(4.5);
           expect(contrastRatio(p.primaryFg, p.primary)).toBeGreaterThanOrEqual(3);
         }
       });
@@ -49,6 +58,13 @@ describe('derivePalette', () => {
     expect(vars['--sn-color-category-1']).toBeDefined();
     expect(vars['--sn-color-category-8']).toBeDefined();
     expect(vars['--sn-color-fg-muted']).toBeDefined();
+  });
+
+  it('lightens the macOS dark accent only while the text on it stays readable', () => {
+    for (const skin of ['mac', 'macc'] as const) {
+      expect(derivePalette({ skin, scheme: 'dark', accent: '#0078d4' }).primary).toBe('#0078d4');
+      expect(derivePalette({ skin, scheme: 'dark', accent: '#9141ac' }).primary).not.toBe('#9141ac');
+    }
   });
 
   it('matches the design reference for Windows 11 light', () => {
