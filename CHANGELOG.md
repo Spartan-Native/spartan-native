@@ -6,13 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-12
+
 ### Added
 
 - `@spartan-native/theme`: `--sn-color-danger-text` (`dangerText` in `Palette`), for errors shown as text or an outline. It reaches 4.5:1 on every surface, control and hover fill.
 
 ### Changed
 
-- `@spartan-native/theme`: `--destructive` now maps to `--sn-color-danger-text`, because stock components use it as text. `--sn-color-danger` is for fills; in dark mode it can be slightly darker, so white text on it reaches 4.5:1.
+- `@spartan-native/theme`: `--destructive` now maps to `--sn-color-danger-text`, because stock components use it as text. `--sn-color-danger` is for fills; in dark mode it can be slightly darker, so white text on it reaches 4.5:1. **If your app puts white text on `bg-destructive`**, use `--sn-color-danger` with `--sn-color-danger-fg` instead: in dark mode `--destructive` is now a light red.
 
 ### Fixed
 
@@ -68,7 +70,8 @@ First release.
 - `@spartan-native/host-web`: OS settings from browser APIs, live, for browsers and installed PWAs.
 - `@spartan-native/host-conformance`: the test suite every host adapter must pass.
 
-[Unreleased]: https://github.com/Spartan-Native/spartan-native/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/Spartan-Native/spartan-native/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/Spartan-Native/spartan-native/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/Spartan-Native/spartan-native/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Spartan-Native/spartan-native/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Spartan-Native/spartan-native/releases/tag/v0.1.0
